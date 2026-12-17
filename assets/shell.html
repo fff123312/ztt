@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>人民日报精读 · 每日多篇</title>
+  <style>
+__CSS__
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">读</div>
+        <div>
+          <p class="brand-overline">人民日报</p>
+          <h1 class="brand-title">每日精读</h1>
+        </div>
+      </div>
+      <p class="brand-desc">每天几篇，分领域积累；也能导入自己的文章。</p>
+
+      <div class="side-modes" role="tablist" aria-label="文章板块">
+        <button type="button" class="side-mode-btn active" data-mode="daily" role="tab" aria-selected="true">每日推荐</button>
+        <button type="button" class="side-mode-btn" data-mode="my" role="tab" aria-selected="false">我的文章</button>
+      </div>
+
+      <div class="side-block">
+        <div class="side-heading">
+          <span id="listHeading">每日推荐</span>
+          <span id="listCount" class="side-count">共 __COUNT__ 篇</span>
+        </div>
+        <p id="latestSummary" class="latest-summary"></p>
+        <nav id="dateList" class="date-list" aria-label="文章列表"></nav>
+        <button id="importBtn" class="side-import" type="button" hidden>＋ 导入我的文章</button>
+      </div>
+
+      <div id="libraryStats" class="library-stats"></div>
+      <p class="side-footnote">素材来源：人民日报电子版<br>仅供个人学习积累</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="topbar-dot"></span>
+          人民日报精读
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="topbar-btn topbar-optional" type="button" title="检查是否有新文章">刷新</button>
+          <button id="exportBtn" class="topbar-btn" type="button">导出 Word</button>
+          <a id="mdLink" class="topbar-link" href="#" title="本篇 Markdown 存档">Markdown 存档 ↗</a>
+        </div>
+      </header>
+      <div id="article" class="article-wrap" aria-live="polite">
+        <div class="empty-state">正在整理今天的文章……</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="selection-toolbar" id="selectionToolbar" hidden>
+    <button type="button" data-mark-type="word">标为词语</button>
+    <button type="button" data-mark-type="sentence">标为关键句</button>
+  </div>
+
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">我的文章</span>
+          <h2 id="importTitle">导入一篇文章</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="importModal" aria-label="关闭">×</button>
+      </div>
+      <form id="importForm" class="modal-form">
+        <div class="form-row">
+          <label for="importTitleInput">标题 *</label>
+          <input id="importTitleInput" name="title" type="text" required maxlength="120" placeholder="文章标题">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="importAuthor">作者</label>
+            <input id="importAuthor" name="author" type="text" maxlength="60" placeholder="可选">
+          </div>
+          <div class="form-row">
+            <label for="importSource">来源 / 报刊</label>
+            <input id="importSource" name="source" type="text" maxlength="60" placeholder="人民日报 / 公众号 / 书籍">
+          </div>
+          <div class="form-row">
+            <label for="importDate">日期</label>
+            <input id="importDate" name="date" type="date">
+          </div>
+          <div class="form-row">
+            <label for="importField">领域</label>
+            <input id="importField" name="field" type="text" maxlength="30" list="fieldOptions" placeholder="经济 / 社会 / 科技">
+            <datalist id="fieldOptions">
+              <option value="政治"></option>
+              <option value="经济"></option>
+              <option value="社会"></option>
+              <option value="文化"></option>
+              <option value="科技"></option>
+              <option value="生态"></option>
+              <option value="国际"></option>
+              <option value="理论"></option>
+              <option value="评论"></option>
+              <option value="民生"></option>
+              <option value="教育"></option>
+              <option value="法治"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="importUrl">原文链接</label>
+          <input id="importUrl" name="url" type="url" maxlength="500" placeholder="https://…（可选）">
+        </div>
+        <div class="form-row">
+          <label for="importText">正文 *</label>
+          <textarea id="importText" name="text" rows="9" required placeholder="粘贴文章正文，段落之间空一行；也可以从文件读取。"></textarea>
+        </div>
+        <div class="file-row">
+          <label class="file-label">
+            从文本文件读取
+            <input id="importFile" type="file" accept=".txt,.md,text/plain,text/markdown">
+          </label>
+          <span class="form-hint">读取后仍可修改，再保存。</span>
+        </div>
+        <p id="importError" class="form-error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="importModal">取消</button>
+          <button type="submit" class="btn btn-primary">保存并开始阅读</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="markModal" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="markTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">我的标记</span>
+          <h2 id="markTitle">标记这段文字</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="markModal" aria-label="关闭">×</button>
+      </div>
+      <form id="markForm" class="modal-form">
+        <blockquote id="markSelected" class="mark-selected"></blockquote>
+        <fieldset class="mark-type-field">
+          <legend>标记类型</legend>
+          <label><input type="radio" name="markType" value="word" checked> 词语 / 表达</label>
+          <label><input type="radio" name="markType" value="sentence"> 关键句 / 整句</label>
+        </fieldset>
+        <div class="form-row">
+          <label for="markNote">备注 / 文中义</label>
+          <textarea id="markNote" rows="3" placeholder="可选：写下你的理解、近义词或易错点。"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="markExam">考查点 / 提示</label>
+          <input id="markExam" type="text" maxlength="200" placeholder="可选：逻辑填空、主旨概括、句式赏析……">
+        </div>
+        <p class="form-hint">AI 的标记仍会保留；你的标记会用不同底色显示，并保存在本机浏览器中。</p>
+        <p id="markError" class="form-error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="markModal">取消</button>
+          <button type="submit" class="btn btn-primary">保存标记</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="notes-data" type="application/json">__DATA__</script>
+  <script>
+__WORD_JS__
+  </script>
+  <script>
+__JS__
+  </script>
+</body>
+</html>
