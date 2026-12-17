@@ -201,7 +201,7 @@ python scripts\build.py
 - 固定网址：<https://fff123312.github.io/ztt/>
 - 发布目录：仓库的 `docs/`
 
-首次使用前，在 GitHub 仓库打开 **Settings → Pages → Build and deployment**，把 Source 选为 **Deploy from a branch**，Branch 选 `main`，Folder 选 `/docs`，保存。
+GitHub Pages 已开启，发布来源设为 `main` 分支的 `/docs`。
 
 以后生成了新文章，运行：
 
